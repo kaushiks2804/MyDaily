@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:mydaily_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    clean-disabled: false
+
+app:
+  jwt:
+    # Test-only Base64 secret (48 bytes)
+    secret: dGVzdC1vbmx5LW15ZGFpbHktand0LXNlY3JldC1rZXktbXVzdC1iZS1hdC1sZWFzdC0yNTYtYml0cw==
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000
+  cookie:
+    name: mydaily_refresh
+    secure: false
+    same-site: Lax
+  cors:
+    allowed-origins: http://localhost:5173

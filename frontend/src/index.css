@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 244 247 241;             /* #f4f7f1 soft botanical ivory */
+  --surface: 255 255 255;        /* #ffffff crisp white */
+  --surface-muted: 235 241 232;  /* #ebf1e8 soft sage-tint surface */
+  --surface-input: 250 253 248;  /* #fafdf8 subtle input */
+  --primary: 69 125 82;          /* #457d52 vibrant calm emerald-pistachio */
+  --primary-hover: 53 103 65;    /* #356741 deep emerald */
+  --primary-fg: 255 255 255;
+  --primary-soft: 222 239 224;   /* #deefe0 lush mint-pistachio */
+  --secondary: 118 158 124;      /* #769e7c sage */
+  --accent: 211 230 212;
+  --gold: 212 148 34;            /* #d49422 warm trophy gold */
+  --teal: 46 134 150;            /* #2e8696 calm sky teal */
+  --plum: 118 92 178;            /* #765cb2 soft royal lavender */
+  --coral: 214 91 78;            /* #d65b4e crisp terracotta coral */
+  --text: 29 39 30;              /* #1d271e rich dark forest charcoal */
+  --text-muted: 79 94 80;        /* #4f5e50 balanced slate green */
+  --text-subtle: 119 135 119;    /* #778777 soft caption */
+  --border: 217 227 215;         /* #d9e3d7 soft green-gray */
+  --border-strong: 187 204 185;  /* #bbccb9 stronger border */
+  --success: 47 136 86;          /* #2f8856 emerald check */
+  --warning: 204 134 36;         /* #cc8624 honey amber */
+  --danger: 204 72 64;           /* #cc4840 crisp coral red (cross marks) */
+  --info: 46 122 150;            /* #2e7a96 crisp ocean teal */
+}
+
+.dark {
+  --bg: 15 21 16;                /* #0f1510 deep forest obsidian */
+  --surface: 24 33 25;           /* #182119 dark botanical card */
+  --surface-muted: 32 44 33;     /* #202c21 elevated dark surface */
+  --surface-input: 19 26 20;     /* #131a14 input background */
+  --primary: 122 191 134;        /* #7abf86 lively soft pistachio */
+  --primary-hover: 145 206 155;  /* #91ce9b brighter pistachio */
+  --primary-fg: 14 22 15;
+  --primary-soft: 32 54 36;      /* #203624 emerald dark tint */
+  --secondary: 114 156 121;
+  --accent: 40 62 43;
+  --gold: 238 184 72;            /* #eeb848 radiant gold */
+  --teal: 92 184 200;            /* #5cb8c8 soft teal */
+  --plum: 162 138 224;           /* #a28ae0 soft lavender */
+  --coral: 238 122 108;          /* #ee7a6c warm coral */
+  --text: 239 244 236;           /* #eff4ec warm ivory */
+  --text-muted: 173 188 171;     /* #adbcab soft ivory sage */
+  --text-subtle: 124 140 122;    /* #7c8c7a muted */
+  --border: 42 56 44;            /* #2a382c */
+  --border-strong: 58 76 60;     /* #3a4c3c */
+  --success: 102 200 138;        /* #66c88a bright calm emerald */
+  --warning: 234 176 80;         /* #eab050 honey amber */
+  --danger: 238 114 106;         /* #ee726a soft crimson cross */
+  --info: 96 184 208;            /* #60b8d0 sky teal */
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--bg));
+    color: rgb(var(--text));
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 0% 0%, rgb(var(--primary) / 0.06), transparent 42%),
+      radial-gradient(circle at 100% 0%, rgb(var(--teal) / 0.06), transparent 38%),
+      radial-gradient(circle at 100% 100%, rgb(var(--gold) / 0.05), transparent 40%),
+      rgb(var(--bg));
+    color: rgb(var(--text));
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  input,
+  textarea,
+  select {
+    color-scheme: light;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    color-scheme: dark;
+  }
+}
+
+/* Subtle custom scrollbars for checklist grids and sidebars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-strong));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--secondary));
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-teal px-4 py-2.5 text-sm font-semibold text-primary-fg shadow-glow transition-all duration-150 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-primary/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border bg-surface shadow-soft;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-border bg-surface-input px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60;
+  }
+}
+
+/* Print-friendly Checklist Tracker */
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #1c241a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-card {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .print-grid-wrapper {
+    overflow: visible !important;
+    max-height: none !important;
+    border: 1px solid #8ea47e !important;
+  }
+
+  .print-table {
+    font-size: 9px !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #b5c2aa !important;
+    padding: 3px 2px !important;
+    position: static !important;
+    background: #ffffff !important;
+    color: #1c241a !important;
+  }
+
+  .print-checked {
+    background: #ddf0e0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-failed {
+    background: #fce4e1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

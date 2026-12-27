@@ -1,0 +1,26 @@
+# Environment files with local credentials
+.env
+.env.local
+frontend/.env
+frontend/.env.local
+backend/.env
+
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Database backups containing personal data
+*.sql.bak
+*.dump
+mydaily-backup-*.json

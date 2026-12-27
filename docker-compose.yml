@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mydaily-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mydaily
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mydaily_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - mydaily_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d mydaily"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mydaily_pgdata:
