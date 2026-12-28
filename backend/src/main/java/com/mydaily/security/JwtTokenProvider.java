@@ -3,6 +3,7 @@ package com.mydaily.security;
 import com.mydaily.config.AppProperties;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.io.DecodingException;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
@@ -32,6 +33,7 @@ public class JwtTokenProvider {
     public void init() {
         String raw = appProperties.getJwt().getSecret();
         if (raw == null || raw.isBlank()) {
+            log.error("JWT_SECRET environment variable is missing or blank. Please set JWT_SECRET in Render Environment.");
             throw new IllegalStateException(
                     "JWT_SECRET environment variable must be configured."
             );
@@ -43,6 +45,11 @@ public class JwtTokenProvider {
             cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
         }
 
+        if (cleaned.length() < 8) {
+            log.error("JWT_SECRET is too short (length={}). Please set a strong JWT_SECRET in Render Environment.", cleaned.length());
+            throw new IllegalStateException("JWT_SECRET must be at least 8 characters long.");
+        }
+
         byte[] keyBytes;
         try {
             byte[] decoded = Decoders.BASE64.decode(cleaned);
@@ -50,18 +57,16 @@ public class JwtTokenProvider {
                 keyBytes = decoded;
             } else {
                 keyBytes = sha256(cleaned);
-                log.warn("JWT_SECRET decoded to fewer than 32 bytes; deriving a 256-bit key via SHA-256.");
+                log.info("Derived 256-bit HS256 signing key via SHA-256 (decoded Base64 length={}).", decoded.length);
             }
-        } catch (IllegalArgumentException ex) {
-            // Supports Render-generated alphanumeric/hex secrets or URL-safe strings seamlessly
-            if (cleaned.length() < 16) {
-                throw new IllegalStateException("JWT_SECRET must be at least 16 characters long.", ex);
-            }
+        } catch (DecodingException | IllegalArgumentException ex) {
+            // Supports Render-generated secrets, hex strings, URL-safe Base64, or passphrases seamlessly
             keyBytes = sha256(cleaned);
-            log.info("Derived 256-bit HS256 signing key from configured non-Base64 JWT_SECRET.");
+            log.info("Derived 256-bit HS256 signing key via SHA-256 from configured JWT_SECRET (length={}).", cleaned.length());
         }
 
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+        log.info("JwtTokenProvider initialized successfully.");
     }
 
     private byte[] sha256(String value) {

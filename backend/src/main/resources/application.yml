@@ -43,8 +43,8 @@ spring:
 
 app:
   jwt:
-    # Provide a strong Base64 secret via JWT_SECRET env var (minimum 32 bytes / 256 bits)
-    secret: ${JWT_SECRET}
+    # Provide a strong secret via JWT_SECRET env var
+    secret: ${JWT_SECRET:}
     access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:2592000000}
   cookie:
