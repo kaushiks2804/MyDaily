@@ -4,6 +4,27 @@ import { authApi, preferenceApi } from '../services/api';
 import type { TaskView, ThemeMode, User, UserPreference, WeekStartDay } from '../types';
 
 const THEME_HINT_KEY = 'mydaily_theme_hint';
+const HAS_SESSION_KEY = 'mydaily_has_session';
+
+function setSessionHint(active: boolean) {
+  try {
+    if (active) {
+      localStorage.setItem(HAS_SESSION_KEY, '1');
+    } else {
+      localStorage.removeItem(HAS_SESSION_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function hasSessionHint(): boolean {
+  try {
+    return localStorage.getItem(HAS_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function applyThemeToDom(theme: ThemeMode) {
   const root = document.documentElement;
@@ -40,7 +61,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Only show the startup spinner when the user previously signed in on this browser.
+  // First-time / logged-out visitors see the Landing Page in 0ms!
+  const [loading, setLoading] = useState(() => hasSessionHint());
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     try {
       return localStorage.getItem(THEME_HINT_KEY) === 'DARK' ? 'DARK' : 'LIGHT';
@@ -51,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const syncUser = useCallback((nextUser: User | null) => {
     setUser(nextUser);
+    setSessionHint(Boolean(nextUser));
     if (nextUser?.preferences?.theme) {
       setThemeState(nextUser.preferences.theme);
       applyThemeToDom(nextUser.preferences.theme);
@@ -60,8 +84,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setOnUnauthorized(() => {
       setAccessToken(null);
+      setSessionHint(false);
       setUser(null);
     });
+
+    // If this browser has never signed in (or logged out), render immediately
+    // and silently ping /health in the background to wake Render ahead of login.
+    if (!hasSessionHint()) {
+      const base = import.meta.env.VITE_API_BASE_URL || '/api';
+      fetch(`${base}/health`, { method: 'GET' }).catch(() => {});
+      setLoading(false);
+      return;
+    }
 
     let mounted = true;
     performTokenRefresh()
@@ -69,6 +103,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!mounted) return;
         if (data?.user) {
           syncUser(data.user);
+        } else {
+          setSessionHint(false);
         }
       })
       .finally(() => {
@@ -103,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await authApi.logout();
     } finally {
       setAccessToken(null);
+      setSessionHint(false);
       setUser(null);
     }
   }, []);
