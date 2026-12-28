@@ -10,6 +10,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.UUID;
 
@@ -27,22 +30,47 @@ public class JwtTokenProvider {
 
     @PostConstruct
     public void init() {
-        String configured = appProperties.getJwt().getSecret();
-        if (configured == null || configured.isBlank()) {
+        String raw = appProperties.getJwt().getSecret();
+        if (raw == null || raw.isBlank()) {
             throw new IllegalStateException(
-                    "JWT_SECRET environment variable must be configured with a Base64-encoded secret (at least 32 bytes)."
+                    "JWT_SECRET environment variable must be configured."
             );
         }
+
+        String cleaned = raw.trim();
+        if ((cleaned.startsWith("\"") && cleaned.endsWith("\""))
+                || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+            cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
+        }
+
         byte[] keyBytes;
         try {
-            keyBytes = Decoders.BASE64.decode(configured.trim());
+            byte[] decoded = Decoders.BASE64.decode(cleaned);
+            if (decoded.length >= 32) {
+                keyBytes = decoded;
+            } else {
+                keyBytes = sha256(cleaned);
+                log.warn("JWT_SECRET decoded to fewer than 32 bytes; deriving a 256-bit key via SHA-256.");
+            }
         } catch (IllegalArgumentException ex) {
-            throw new IllegalStateException("JWT_SECRET must be a valid Base64-encoded string.", ex);
+            // Supports Render-generated alphanumeric/hex secrets or URL-safe strings seamlessly
+            if (cleaned.length() < 16) {
+                throw new IllegalStateException("JWT_SECRET must be at least 16 characters long.", ex);
+            }
+            keyBytes = sha256(cleaned);
+            log.info("Derived 256-bit HS256 signing key from configured non-Base64 JWT_SECRET.");
         }
-        if (keyBytes.length < 32) {
-            throw new IllegalStateException("JWT_SECRET must decode to at least 32 bytes (256 bits) for HS256.");
-        }
+
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    private byte[] sha256(String value) {
+        try {
+            return MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 algorithm unavailable", ex);
+        }
     }
 
     public String generateAccessToken(UserPrincipal principal) {
